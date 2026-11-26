@@ -171,6 +171,30 @@ document.addEventListener('keydown', function(event) {
     }
 });
 
+
+// ==========================================
+//   LISTENER PARA A EVITAR ENTRADA DE ESPAÇO EM BRANCO
+// ==========================================
+document.addEventListener("DOMContentLoaded", () => {
+    const inputs = document.querySelectorAll('input[type="email"], input[type="password"]');
+
+    inputs.forEach(input => {
+        // Bloqueia a tecla de espaço ao digitar
+        input.addEventListener("keydown", (e) => {
+            if (e.key === " ") {
+                e.preventDefault();
+            }
+        });
+
+        // Remove espaços caso o usuário cole (Ctrl+V) ou use autocompletar do celular
+        input.addEventListener("input", () => {
+            if (/\s/.test(input.value)) {
+                input.value = input.value.replace(/\s+/g, "");
+            }
+        });
+    });
+});
+
 // --- INTEGRAÇÃO GOOGLE AUTH ---
 
 window.addEventListener('load', function () {

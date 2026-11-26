@@ -30,7 +30,7 @@
 
 			if ($via_google) {
 				// Query EXCLUSIVA para Google: Ignora a senha, checa apenas o email
-				$params = array ($campos['email']);
+				$params = array (strtolower(trim($campos['email'])));
 				
 				$_SESSION['user'] = $db->adicionar("SELECT usua.id, usua.nome, usua.email, usua.data_nascimento, usua.sexo, usua.imagem, usua.via_google, usua.ultimo_acesso, imc.altura, imc.peso")
 									   ->adicionar("FROM usuario usua LEFT JOIN imc imc ON imc.id_usuari = usua.id WHERE usua.email = $1")
@@ -39,7 +39,7 @@
 			} else {
 				// Query PADRÃO: Exige email e senha
 				$params = array (
-					$campos['email'],
+					strtolower(trim($campos['email'])),
 					hash('sha256', $campos['senha'])
 				);
 				
