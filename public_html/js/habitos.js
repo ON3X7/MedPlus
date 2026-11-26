@@ -170,12 +170,10 @@ window.toggleSelectedSetup = function(index, btnEl) {
         state.selectedSetup.splice(pos, 1);
         btnEl.classList.remove('selected');
         btnEl.setAttribute('aria-pressed', 'false');
-        btnEl.querySelector('i.fa-solid:last-child').className = 'fa-solid fa-circle-plus';
     } else {
         state.selectedSetup.push(index);
         btnEl.classList.add('selected');
         btnEl.setAttribute('aria-pressed', 'true');
-        btnEl.querySelector('i.fa-solid:last-child').className = 'fa-solid fa-circle-check';
     }
     document.getElementById('setup-count').innerText = `${state.selectedSetup.length} selecionado(s)`;
     document.getElementById('btn-save-setup').disabled = state.selectedSetup.length === 0;
