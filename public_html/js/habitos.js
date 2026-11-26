@@ -85,7 +85,7 @@ function setupTemplate() {
       </div>
       <div class="habit-setup-footer">
         <button class="btn-skip" onclick="skipSetup()">Talvez depois</button>
-        <div>
+        <div class="w3-right-align">
             <span id="setup-count" style="margin-right:15px; color:#8b98a2;">${state.selectedSetup.length} selecionado(s)</span>
             <button class="btn-primary with-ripple" id="btn-save-setup" onclick="salvarSetup()" ${state.selectedSetup.length ? "" : "disabled"}>Criar rotina <i class="fa-solid fa-arrow-right"></i></button>
         </div>
@@ -100,7 +100,7 @@ function listTemplate() {
   
   return `
     <section class="heading flex-between" style="align-items: flex-end; margin-bottom: 25px;">
-      <div><small>BONS HÁBITOS, TODOS OS DIAS</small><h2 style="margin:0; font-size:1.8rem;>Meus hábitos</h2><p style="margin-top:5px; font-size:13px; color:#6c7a89;">Acompanhe sua rotina e mantenha suas ofensivas vivas.</p></div>
+      <div><small>BONS HÁBITOS, TODOS OS DIAS</small><h1>Meus hábitos</h1><p>Cuide bem de você.</p></div>
       <button class="btn-primary with-ripple" onclick="abrirEdicaoHabito()"><i class="fa-solid fa-plus"></i> <span class="hide-mobile">Criar hábito</span></button>
     </section>
     <section class="habit-overview">
