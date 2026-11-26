@@ -7,6 +7,7 @@
 	include $GLOBALS['caminho']['dao'].'usuarioDao.php'; // dao dos usuarios
 	include $GLOBALS['caminho']['dao'].'agendaDao.php'; // dao da agenda
 	include $GLOBALS['caminho']['dao'].'habitosDao.php'; // dao de habitos
+	include $GLOBALS['caminho']['dao'].'metasDao.php'; // dao de metas
 	include $GLOBALS['caminho']['dao'].'imcDao.php'; // dao do imc
 	
 	Session::start();
@@ -409,6 +410,46 @@
 			$oHab = new habitosDAO();
 			$resultados = $oHab->obterHistorico($this->campos['id_habito'], $this->campos['ano'], $this->campos['mes']);
 			echo json_encode(array('status' => true, 'dados' => $resultados));
+		}
+		
+		
+		// AREA DO MODULO DE METAS
+		function carregarMetas() {
+			if (!isset($_SESSION['user']['id'])) return;
+			$oMeta = new metasDAO();
+			$id_usuario = $_SESSION['user']['id'];
+			
+			$saldo = $oMeta->obterSaldoAtual($id_usuario);
+			$metas = $oMeta->listarMetas($id_usuario);
+			
+			echo json_encode(array('status' => true, 'saldo' => $saldo, 'dados' => $metas));
+		}
+
+		function salvarMeta() {
+			if (!isset($_SESSION['user']['id'])) return;
+			$oMeta = new metasDAO();
+			
+			if (empty($this->campos['id_meta'])) {
+				$sucesso = $oMeta->inserirMeta($this->campos, $_SESSION['user']['id']);
+			} else {
+				$sucesso = $oMeta->atualizarMeta($this->campos, $_SESSION['user']['id']);
+			}
+			
+			echo json_encode(array('status' => $sucesso));
+		}
+
+		function excluirMeta() {
+			if (!isset($_SESSION['user']['id']) || empty($this->campos['id_meta'])) return;
+			$oMeta = new metasDAO();
+			$sucesso = $oMeta->excluirMeta($this->campos['id_meta'], $_SESSION['user']['id']);
+			echo json_encode(array('status' => $sucesso));
+		}
+
+		function concluirMeta() {
+			if (!isset($_SESSION['user']['id']) || empty($this->campos['id_meta'])) return;
+			$oMeta = new metasDAO();
+			$res = $oMeta->concluirMeta($this->campos['id_meta'], $_SESSION['user']['id']);
+			echo json_encode($res);
 		}
 		
 		

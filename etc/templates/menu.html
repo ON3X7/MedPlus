@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/menu.css">
     <link rel="stylesheet" href="/css/agenda.css">
     <link rel="stylesheet" href="/css/habitos.css">
+	<link rel="stylesheet" href="/css/metas.css">
     <link rel="stylesheet" href="/css/ajustes.css">
     <link rel="stylesheet" href="/css/notification.css">
     <link rel="stylesheet" href="/css/animations.css">
@@ -380,12 +381,90 @@
 			
           <!-- PÁGINA: METAS -->
           <div class="content w3-container module-page" id="pag-metas" style="display: none;">
-            <section class="heading">
-                <div><small>OBJETIVOS</small><h1>Metas</h1><p>Acompanhe a progressão dos seus sonhos.</p></div>
+            <section class="heading flex-between" style="align-items: flex-end; margin-bottom: 22px;">
+                <div>
+                    <small>TRANSFORME PLANOS EM CONQUISTAS</small>
+                    <h1>Minhas metas</h1>
+                    <p>Acompanhe quanto falta para realizar cada objetivo com base no seu saldo atual.</p>
+                </div>
+                <button class="primary w3-button with-ripple" onclick="abrirModalMeta()">
+                    <i class="fa-solid fa-plus"></i> <span>Nova meta</span>
+                </button>
             </section>
-            <div style="height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #aab9c4; text-align: center;">
-                <i class="fa-solid fa-bullseye" style="font-size: 3rem; margin-bottom: 15px; color: #e1e8eb;"></i>
-                <p>Módulo de Metas em construção.</p>
+
+            <!-- Resumo do Saldo Atual -->
+            <section class="meta-saldo-banner">
+                <div class="meta-saldo-info">
+                    <span class="meta-saldo-icon"><i class="fa-solid fa-wallet"></i></span>
+                    <div>
+                        <small>SALDO DISPONÍVEL ATUAL</small>
+                        <strong id="meta-saldo-valor">R$ 0,00</strong>
+                    </div>
+                </div>
+                <small class="w3-text-gray">Calculado automaticamente a partir das suas movimentações financeiras.</small>
+            </section>
+
+            <!-- Grid de Cards das Metas -->
+            <div class="meta-card-grid" id="lista-metas"></div>
+
+            <!-- MODAL: CRIAR / EDITAR META -->
+            <div id="modal-metas" class="w3-modal custom-modal-overlay" style="padding-top: 5vh;">
+                <div class="w3-modal-content w3-animate-zoom custom-modal-box">
+                    <header class="modal-header">
+                        <h3 id="modal-meta-titulo"><i class="fa-solid fa-bullseye"></i> Nova meta</h3>
+                        <button onclick="fecharModal('modal-metas')" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                    </header>
+
+                    <div class="modal-body">
+                        <form id="form-meta" name="form-meta" method="POST" action="">
+                            <input type="hidden" id="meta-id" value="">
+
+                            <div class="input-group">
+                                <label for="meta-nome">Nome da meta</label>
+                                <input type="text" id="meta-nome" placeholder="Ex: Especialização em Pediatria" required>
+                            </div>
+
+                            <div class="input-group">
+								<label for="meta-valor">Valor da meta (R$)</label>
+								<input type="text" inputmode="numeric" id="meta-valor" placeholder="0,00" required>
+							</div>
+
+							<div class="w3-row">
+								<div class="input-group w3-left w3-mobile" style="width:49%;">
+									<label for="meta-icone">Ícone</label>
+									<select id="meta-icone">
+										<option value="fa-solid fa-bullseye">🎯 Alvo</option>
+										<option value="fa-solid fa-graduation-cap">🎓 Estudos</option>
+										<option value="fa-solid fa-plane-departure">✈️ Viagem</option>
+										<option value="fa-solid fa-laptop-medical">💻 Equipamento / Notebook</option>
+										<option value="fa-solid fa-house">🏠 Casa / Imóvel</option>
+										<option value="fa-solid fa-car">🚗 Veículo</option>
+										<option value="fa-solid fa-piggy-bank">🐷 Reserva de Emergência</option>
+										<option value="fa-solid fa-briefcase-medical">💼 Consultório / Clínica</option>
+										<option value="fa-solid fa-heart-pulse">💓 Saúde / Bem-estar</option>
+										<option value="fa-solid fa-chart-line">📈 Investimentos</option>
+										<option value="fa-solid fa-gift">🎁 Lazer / Presente</option>
+										<option value="fa-solid fa-gem">💎 Sonho / Conquista</option>
+									</select>
+								</div>
+								<div class="input-group w3-right w3-mobile" style="width:49%;">
+									<label for="meta-cor">Cor de Destaque</label>
+									<input type="color" id="meta-cor" class="custom-color-input" value="#0da99a">
+								</div>
+							</div>
+
+                            <div class="meta-modal-dica">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>O botão <strong>Concluir</strong> aparecerá automaticamente quando o seu saldo atual atingir o valor da meta.</span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <footer class="modal-footer">
+                        <button class="btn-outline" onclick="fecharModal('modal-metas')">Cancelar</button>
+                        <button class="btn-primary" onclick="salvarMeta()"><i class="fa-solid fa-check"></i> <span id="btn-salvar-meta-texto">Criar meta</span></button>
+                    </footer>
+                </div>
             </div>
           </div>
 
@@ -567,6 +646,7 @@
 	  <script src="/js/utilitarios.js"></script>
 	  <script src="/js/agenda.js"></script>
 	  <script src="/js/habitos.js"></script>
+	  <script src="/js/metas.js"></script>
 	  <script src="/js/ajustes.js"></script>
 </body>
 </html>

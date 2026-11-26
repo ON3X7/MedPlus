@@ -1,0 +1,258 @@
+/* ==========================================
+   MÓDULO DE METAS
+========================================== */
+.meta-saldo-banner {
+    margin-bottom: 20px;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border: 1px solid #dce9e8;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #f3fbfa, #ffffff);
+}
+
+.meta-saldo-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.meta-saldo-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #0da99a;
+    background: #dff5f2;
+    font-size: 18px;
+}
+
+.meta-saldo-info small {
+    display: block;
+    color: #0b9488;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.meta-saldo-info strong {
+    color: #102b3c;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.meta-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.meta-card {
+    --meta-color: #0da99a;
+    --meta-soft: #e5f8f5;
+    padding: 20px;
+    border: 1px solid #e3eaed;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(25, 54, 74, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.meta-card:hover {
+    border-color: var(--meta-color);
+    box-shadow: 0 10px 24px rgba(25, 54, 74, 0.1);
+    transform: translateY(-2px);
+}
+
+.meta-card.realizada {
+    background: #f9fbfc;
+    border-color: #dce9e8;
+}
+
+.meta-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.meta-card-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--meta-color);
+    background: var(--meta-soft);
+    font-size: 19px;
+}
+
+.meta-card-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.meta-card-actions button {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #e3eaed;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #7b8994;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.meta-card-actions button:hover {
+    background: #f0f5f7;
+    color: #102b3c;
+}
+
+.meta-card-actions button.btn-del:hover {
+    background: #fce8e6;
+    border-color: #fad2cf;
+    color: #d93025;
+}
+
+.meta-card-tag {
+    color: var(--meta-color);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.meta-card-title {
+    margin: 4px 0 16px;
+    color: #102b3c;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.meta-valores {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.meta-valores strong {
+    color: #102b3c;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.meta-valores small {
+    color: #7b8994;
+    font-size: 11px;
+}
+
+.meta-progress-track {
+    height: 6px;
+    width: 100%;
+    border-radius: 99px;
+    background: #edf1f3;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.meta-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--meta-color);
+    transition: width 0.35s ease;
+}
+
+.meta-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 34px;
+}
+
+.meta-percent {
+    color: #6f7f8a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.btn-concluir-meta {
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 8px;
+    color: #ffffff;
+    background: var(--meta-color);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.btn-concluir-meta:hover {
+    opacity: 0.9;
+    transform: scale(1.02);
+}
+
+.badge-realizada {
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: #e5f8f5;
+    color: #0b9488;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.meta-modal-dica {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f4f8f9;
+    color: #5b6d7a;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meta-modal-dica i {
+    color: #0da99a;
+    font-size: 14px;
+}
+
+.meta-empty {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    text-align: center;
+    color: #84919c;
+}
+
+@media (max-width: 960px) {
+    .meta-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .meta-saldo-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .meta-card-grid {
+        grid-template-columns: 1fr;
+    }
+}

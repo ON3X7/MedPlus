@@ -100,7 +100,7 @@ function listTemplate() {
   
   return `
     <section class="heading flex-between" style="align-items: flex-end; margin-bottom: 25px;">
-      <div><small>BONS HÁBITOS, TODOS OS DIAS</small><h2 style="margin:0; font-size:1.8rem; font-weight:700;">Meus hábitos</h2><p style="margin-top:5px; font-size:13px; color:#6c7a89;">Acompanhe sua rotina e mantenha suas ofensivas vivas.</p></div>
+      <div><small>BONS HÁBITOS, TODOS OS DIAS</small><h2 style="margin:0; font-size:1.8rem;>Meus hábitos</h2><p style="margin-top:5px; font-size:13px; color:#6c7a89;">Acompanhe sua rotina e mantenha suas ofensivas vivas.</p></div>
       <button class="btn-primary with-ripple" onclick="abrirEdicaoHabito()"><i class="fa-solid fa-plus"></i> <span class="hide-mobile">Criar hábito</span></button>
     </section>
     <section class="habit-overview">
