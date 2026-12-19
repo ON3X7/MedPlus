@@ -91,18 +91,25 @@
 		public function alterarStatusRecebimento($id_pagamento, $id_usuari) {
 			$this->db->limpar()->adicionar("BEGIN")->realizarQuery();
 			try {
-				// Descobre o status atual e o valor
-				$sql_busca = "SELECT valor, recebido FROM valores_a_receber WHERE id=$1";
+				// Descobre o status atual, o valor e os dados do plantão vinculado
+				$sql_busca = "SELECT v.valor, v.recebido, p.nome AS nome_plantao, p.hospital
+							  FROM valores_a_receber v
+							  LEFT JOIN plantoes p ON p.pagamento = v.id
+							  WHERE v.id = $1";
 				$reg = $this->db->limpar()->adicionar($sql_busca)->realizarQuery([$id_pagamento])->recuperar();
 
 				if (empty($reg['recebido'])) {
 					// 1. ESTÁ PENDENTE -> MARCAR COMO RECEBIDO
-					// ATENÇÃO: Ajuste o 'id_timofi' (Tipo de Movimento) para o ID correspondente a 'Entrada' ou 'Plantão' no seu DB
-					$id_timofi = 1; 
-					$sql_mov = "INSERT INTO movimento_financeiro (id_usuari, id_timofi, valor, data_registro) 
-								VALUES ($1, $2, $3, CURRENT_TIMESTAMP) RETURNING id";
+					$id_timofi = 1; // ID correspondente a 'Entrada' / 'Plantão' no seu DB
+					$descricao = !empty($reg['nome_plantao']) ? 'Plantão: ' . $reg['nome_plantao'] : 'Recebimento de Plantão';
+					if (!empty($reg['hospital'])) {
+						$descricao .= ' (' . $reg['hospital'] . ')';
+					}
+
+					$sql_mov = "INSERT INTO movimento_financeiro (id_usuari, id_timofi, descricao, valor, data_registro) 
+								VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP) RETURNING id";
 					
-					$mov = $this->db->limpar()->adicionar($sql_mov)->realizarQuery([$id_usuari, $id_timofi, $reg['valor']])->recuperar();
+					$mov = $this->db->limpar()->adicionar($sql_mov)->realizarQuery([$id_usuari, $id_timofi, $descricao, $reg['valor']])->recuperar();
 					$id_movimento = $mov['id'];
 
 					// Atualiza a tabela valores_a_receber vinculando a movimentação

@@ -521,6 +521,8 @@ function marcarRecebido() {
                 const dataInicialStr = formatarDataSTR(new Date(displayedDate.getFullYear(), displayedDate.getMonth(), 1));
                 const dataFinalStr = formatarDataSTR(new Date(displayedDate.getFullYear(), displayedDate.getMonth() + 1, 0));
                 buscarEventosNoServidor(currentView, dataInicialStr, dataFinalStr);
+				if (typeof carregarFinanceiro === 'function') carregarFinanceiro();
+				if (typeof carregarMetas === 'function') carregarMetas();
             }
         } catch(e) {}
     });

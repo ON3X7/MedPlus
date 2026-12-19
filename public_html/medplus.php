@@ -7,6 +7,7 @@
 	include $GLOBALS['caminho']['dao'].'usuarioDao.php'; // dao dos usuarios
 	include $GLOBALS['caminho']['dao'].'agendaDao.php'; // dao da agenda
 	include $GLOBALS['caminho']['dao'].'habitosDao.php'; // dao de habitos
+	include $GLOBALS['caminho']['dao'].'financeiroDao.php'; // dao do financeiro
 	include $GLOBALS['caminho']['dao'].'metasDao.php'; // dao de metas
 	include $GLOBALS['caminho']['dao'].'imcDao.php'; // dao do imc
 	
@@ -410,6 +411,203 @@
 			$oHab = new habitosDAO();
 			$resultados = $oHab->obterHistorico($this->campos['id_habito'], $this->campos['ano'], $this->campos['mes']);
 			echo json_encode(array('status' => true, 'dados' => $resultados));
+		}
+		
+		
+		// AREA DO MODULO FINANCEIRO
+		function carregarFinanceiro() {
+			if (!isset($_SESSION['user']['id'])) return;
+			$oFin = new financeiroDAO();
+			$id_usuario = $_SESSION['user']['id'];
+
+			$tipos = $oFin->listarTipos();
+			$movimentos = $oFin->listarMovimentos($id_usuario);
+
+			echo json_encode(array(
+				'status' => true,
+				'tipos' => $tipos,
+				'dados' => $movimentos
+			));
+		}
+
+		function salvarMovimento() {
+			if (!isset($_SESSION['user']['id'])) return;
+			$oFin = new financeiroDAO();
+
+			if (empty($this->campos['id_movimento'])) {
+				$sucesso = $oFin->inserirMovimento($this->campos, $_SESSION['user']['id']);
+			} else {
+				$sucesso = $oFin->atualizarMovimento($this->campos, $_SESSION['user']['id']);
+			}
+
+			echo json_encode(array('status' => $sucesso));
+		}
+
+		function excluirMovimento() {
+			if (!isset($_SESSION['user']['id']) || empty($this->campos['id_movimento'])) return;
+			$oFin = new financeiroDAO();
+			$sucesso = $oFin->excluirMovimento($this->campos['id_movimento'], $_SESSION['user']['id']);
+			echo json_encode(array('status' => $sucesso));
+		}
+		
+		function importarExtrato() {
+			if (!isset($_SESSION['user']['id'])) return;
+
+			if (!isset($_FILES['extrato']) || $_FILES['extrato']['error'] !== UPLOAD_ERR_OK) {
+				echo json_encode(['status' => false, 'mensagem' => 'Nenhum arquivo válido foi enviado.']);
+				return;
+			}
+
+			$arquivo = $_FILES['extrato']['tmp_name'];
+			$ext = strtolower(pathinfo($_FILES['extrato']['name'], PATHINFO_EXTENSION));
+			$tipoExtrato = 'Vazio';
+
+			// 1. Detecção do banco (mesma lógica do sistema original)
+			if ($ext === 'xml' || $ext === 'ofx') {
+				$ofx_content = file_get_contents($arquivo);
+				$start_index = strpos($ofx_content, '<OFX>');
+				if ($start_index !== false) {
+					$xml = @simplexml_load_string(substr($ofx_content, $start_index));
+					if ($xml !== false) {
+						$tipoExtrato = 'Caixa Economica';
+					} elseif ($ext === 'ofx') {
+						$tipoExtrato = 'Itau';
+					}
+				}
+			} elseif ($ext === 'csv') {
+				$tmp = fopen($arquivo, 'r');
+				$first_row = fgetcsv($tmp, 0, ';');
+				$second_row = fgetcsv($tmp, 0, ';');
+				fclose($tmp);
+
+				if (isset($first_row[9]) && trim($first_row[9]) === 'Saldo Anterior') {
+					$tipoExtrato = 'Banco do Brasil';
+				} elseif (isset($second_row[0]) && trim($second_row[0]) === 'Data') {
+					$tipoExtrato = 'Bradesco';
+				}
+			}
+
+			if ($tipoExtrato === 'Vazio') {
+				echo json_encode(['status' => false, 'mensagem' => 'Formato de extrato não suportado.']);
+				return;
+			}
+
+			// 2. Extração dos lançamentos
+			$itens = $this->extrairItensExtrato($arquivo, $tipoExtrato);
+			if (empty($itens)) {
+				echo json_encode(['status' => false, 'mensagem' => 'Nenhuma movimentação encontrada no arquivo.']);
+				return;
+			}
+
+			// 3. Persistência no Financeiro
+			$id_entrada = $this->campos['id_timofi_entrada'] ?? 1;
+			$id_saida = $this->campos['id_timofi_saida'] ?? 2;
+
+			$oFin = new financeiroDAO();
+			$res = $oFin->importarMovimentosExtrato($_SESSION['user']['id'], $itens, $id_entrada, $id_saida);
+			$res['banco'] = $tipoExtrato;
+
+			echo json_encode($res);
+		}
+
+		private function extrairItensExtrato($arquivo, $tipoExtrato) {
+			$itens = [];
+			$toUtf8 = function($str) {
+				return mb_convert_encoding(trim($str), 'UTF-8', 'ISO-8859-1, UTF-8');
+			};
+
+			if ($tipoExtrato === 'Caixa Economica') {
+				$ofx_content = file_get_contents($arquivo);
+				$start_index = strpos($ofx_content, '<OFX>');
+				$xml = @simplexml_load_string(substr($ofx_content, $start_index));
+				$lista = $xml->BANKMSGSRSV1->STMTTRNRS->STMTRS->BANKTRANLIST->children() ?? [];
+
+				foreach ($lista as $dados) {
+					if ($dados->getName() === 'STMTTRN') {
+						$dt = substr((string)$dados->DTPOSTED, 0, 14);
+						$dataFmt = substr($dt, 0, 4) . '-' . substr($dt, 4, 2) . '-' . substr($dt, 6, 2)
+								 . ' ' . substr($dt, 8, 2) . ':' . substr($dt, 10, 2) . ':' . substr($dt, 12, 2);
+
+						$itens[] = [
+							'data' => $dataFmt,
+							'valor' => (float)$dados->TRNAMT,
+							'descricao' => trim((string)$dados->MEMO)
+						];
+					}
+				}
+			} elseif ($tipoExtrato === 'Banco do Brasil') {
+				$handle = fopen($arquivo, 'r');
+				fgetcsv($handle, 0, ';'); // Cabeçalho
+
+				while (($line = fgets($handle)) !== false) {
+					$row = str_getcsv($line, ';');
+					if (!isset($row[8]) || $row[8] == '999') break;
+
+					$hora = '00:00:00';
+					if (isset($row[12]) && preg_match('/(\d{2}:\d{2})/', $row[12], $matches)) {
+						$hora = $matches[0] . ':00';
+					}
+
+					$d = str_replace('/', '', trim($row[3]));
+					$dataFmt = substr($d, 4, 4) . '-' . substr($d, 2, 2) . '-' . substr($d, 0, 2) . ' ' . $hora;
+					$valor = (isset($row[11]) && trim($row[11]) === 'D') ? ((float)$row[10] * -1) / 100 : (float)$row[10] / 100;
+					$desc = $toUtf8($row[9] ?? '');
+					$comp = $toUtf8($row[12] ?? '');
+
+					$itens[] = [
+						'data' => $dataFmt,
+						'valor' => $valor,
+						'descricao' => $comp !== '' ? "$desc - $comp" : $desc
+					];
+				}
+				fclose($handle);
+			} elseif ($tipoExtrato === 'Bradesco') {
+				$handle = fopen($arquivo, 'r');
+				fgetcsv($handle, 0, ';');
+				fgetcsv($handle, 0, ';');
+				fgetcsv($handle, 0, ';');
+
+				while (($line = fgets($handle)) !== false) {
+					$row = str_getcsv($line, ';');
+					if (!isset($row[0]) || trim($row[0]) === 'Total' || trim($row[0]) === '') break;
+
+					$d = str_replace('/', '', trim($row[0]));
+					$dataFmt = substr($d, 4, 4) . '-' . substr($d, 2, 2) . '-' . substr($d, 0, 2) . ' 00:00:00';
+					$valStr = (isset($row[3]) && trim($row[3]) !== '') ? $row[3] : ($row[4] ?? '0');
+					$valStr = str_replace(['.', ','], ['', '.'], trim($valStr));
+
+					$itens[] = [
+						'data' => $dataFmt,
+						'valor' => (float)$valStr,
+						'descricao' => $toUtf8($row[1] ?? '')
+					];
+				}
+				fclose($handle);
+			} elseif ($tipoExtrato === 'Itau') {
+				$handle = fopen($arquivo, 'r');
+				for ($k = 0; $k < 9; $k++) fgets($handle);
+
+				$atual = ['data' => '', 'valor' => '', 'descricao' => ''];
+				while (($line = fgets($handle)) !== false) {
+					if (strpos($line, '<DTPOSTED>') !== false) {
+						$dt = preg_replace('/\[[^\]]+\]/', '', str_replace('<DTPOSTED>', '', trim($line)));
+						$atual['data'] = substr($dt, 0, 4) . '-' . substr($dt, 4, 2) . '-' . substr($dt, 6, 2)
+									   . ' ' . substr($dt, 8, 2) . ':' . substr($dt, 10, 2) . ':' . substr($dt, 12, 2);
+					} elseif (strpos($line, '<TRNAMT>') !== false) {
+						$atual['valor'] = (float)str_replace('<TRNAMT>', '', trim($line));
+					} elseif (strpos($line, '<MEMO>') !== false) {
+						$atual['descricao'] = $toUtf8(str_replace('<MEMO>', '', trim($line)));
+					}
+
+					if ($atual['data'] !== '' && $atual['valor'] !== '' && $atual['descricao'] !== '') {
+						$itens[] = $atual;
+						$atual = ['data' => '', 'valor' => '', 'descricao' => ''];
+					}
+				}
+				fclose($handle);
+			}
+
+			return $itens;
 		}
 		
 		

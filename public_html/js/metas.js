@@ -59,7 +59,7 @@ function renderizarMetas() {
         return;
     }
 
-    container.innerHTML = metasState.metas.map(meta => {
+    container.innerHTML = metasState.metas.map((meta, indice) => {
         const valorMeta = parseFloat(meta.valor) || 0;
         const realizada = meta.concluido !== null && meta.concluido !== "" && meta.concluido !== undefined;
         const saldoVisivel = realizada ? valorMeta : Math.max(0, metasState.saldo);
@@ -69,7 +69,7 @@ function renderizarMetas() {
 		const icone = meta.icone || "fa-solid fa-bullseye";
 
         return `
-            <article class="meta-card ${realizada ? 'realizada' : ''}" style="--meta-color:${cor}; --meta-soft:${corSuaveMeta(cor)};">
+            <article class="meta-card ${realizada ? 'realizada' : ''}" style="--meta-color:${cor}; --meta-soft:${corSuaveMeta(cor)}; animation-delay: ${indice * 45}ms">
                 <div>
                     <div class="meta-card-header">
                         <span class="meta-card-icon">
@@ -213,6 +213,7 @@ async function concluirMeta(id) {
         if (json.status) {
             showNotification('success', 'Parabéns! Meta concluída e registrada no financeiro.');
             carregarMetas();
+			if (typeof carregarFinanceiro === 'function') carregarFinanceiro();
         } else {
             showNotification('error', json.mensagem || 'Não foi possível concluir a meta.');
         }
