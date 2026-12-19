@@ -153,8 +153,12 @@ function detailTemplate() {
         <div class="habit-weekdays">${["D", "S", "T", "Q", "Q", "S", "S"].map(d => `<span>${d}</span>`).join("")}</div>
         <div class="habit-month-grid" id="calendar-grid">
         </div>
-        <footer><span><i class="done-dot" style="background:${habit.cor}"></i> Concluído</span><span><i class="today-dot"></i> Hoje</span><span><i></i> Não realizado</span></footer>
-      </section>
+		<footer>
+		  <span><i class="done-dot" style="background:${habit.cor}"></i> Concluído</span>
+		  <span><i class="today-dot"></i> Hoje</span>
+		  <span><i class="missed-dot"></i> Não realizado</span>
+		</footer>
+	  </section>
       
       <div class="habit-detail-actions" style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
           <button class="btn-outline with-ripple" onclick="abrirEdicaoHabito(${habit.id})"><i class="fa-solid fa-pen"></i> Editar Hábito</button>
@@ -311,32 +315,44 @@ async function loadMonthHistory() {
 function renderCalendarGrid(datesCompleted, year, monthNum) {
     const grid = document.getElementById('calendar-grid');
     if (!grid) return;
-    
+
+    const habit = state.habits.find(h => h.id == state.activeId);
+    const creationStr = habit && habit.data_criacao ? habit.data_criacao.substring(0, 10) : null;
+
     grid.innerHTML = "";
     const firstDay = new Date(year, monthNum - 1, 1).getDay();
     const daysInMonth = new Date(year, monthNum, 0).getDate();
-    
-    for(let i = 0; i < firstDay; i++) grid.insertAdjacentHTML('beforeend', `<span class="blank"></span>`);
-    
+
+    for (let i = 0; i < firstDay; i++) {
+        grid.insertAdjacentHTML('beforeend', `<span class="blank"></span>`);
+    }
+
     const today = new Date();
-    const isCurrentMonth = today.getMonth() === monthNum - 1 && today.getFullYear() === year;
-    
-    for(let d = 1; d <= daysInMonth; d++) {
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isDone = datesCompleted.includes(dateStr);
-        const isToday = isCurrentMonth && d === today.getDate();
-        
+        const isToday = dateStr === todayStr;
+        const isMissed = !isDone && creationStr && dateStr >= creationStr && dateStr < todayStr;
+
         let content = d;
         let className = "with-ripple";
-        
+
         if (isDone) {
             className += " done";
             content = `<i class="fa-solid fa-check"></i>`;
         } else if (isToday) {
             className += " today";
+        } else if (isMissed) {
+            className += " missed";
+            content = `<i class="fa-solid fa-xmark"></i>`;
         }
-        
-        grid.insertAdjacentHTML('beforeend', `<button class="${className}" aria-label="Dia ${d}">${content}</button>`);
+
+        grid.insertAdjacentHTML(
+            'beforeend',
+            `<button class="${className}" title="Dia ${d}${isMissed ? ' - Não concluído' : ''}" aria-label="Dia ${d}">${content}</button>`
+        );
     }
 }
 

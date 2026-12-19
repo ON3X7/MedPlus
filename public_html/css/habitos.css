@@ -140,3 +140,13 @@
   .habit-month-card footer { gap: 10px; }
   .icon-grid { grid-template-columns: repeat(4, 1fr); }
 }
+.habit-month-grid button.missed {
+    background: #fcecef;
+    color: #c93b4b;
+    border: 1px solid #f6ccd2;
+}
+
+.habit-month-card footer .missed-dot {
+    background: #fcecef;
+    border: 1px solid #e58b96;
+}

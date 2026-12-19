@@ -12,6 +12,7 @@
 			try {
 				$hoje = date('Y-m-d');
 				$sql = "SELECT h.id, h.nome, h.icone, h.cor, h.streak, h.melhor_streak,
+							   TO_CHAR(h.data_criacao, 'YYYY-MM-DD') AS data_criacao,
 							   (SELECT COUNT(*) FROM historico_habitos hh WHERE hh.id_habusu = h.id AND hh.data_registro = '$hoje') as concluido_hoje,
 							   (SELECT COUNT(*) FROM historico_habitos hh WHERE hh.id_habusu = h.id) as total_concluido
 						FROM habitos_usuario h
