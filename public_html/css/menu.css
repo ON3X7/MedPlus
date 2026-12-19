@@ -274,3 +274,47 @@ main { min-height: 100vh; margin-left: 224px; }
         right: -10px; /* Alinha perfeitamente com a margem nativa */
     }
 }
+
+/* ==========================================
+   TOPBAR FIXA
+========================================== */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e6edf0;
+}
+
+/* Garante que os modais do W3.CSS fiquem sempre acima da topbar */
+.w3-modal {
+    z-index: 1000 !important;
+}
+
+/* ==========================================
+   SCROLLBAR SUTIL (Chrome, Brave, Edge e Firefox)
+========================================== */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: #c5d2d9 transparent;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c5d2d9;
+    border-radius: 99px;
+    transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #9bb0bc;
+}

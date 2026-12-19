@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/menu.css">
     <link rel="stylesheet" href="/css/agenda.css">
     <link rel="stylesheet" href="/css/habitos.css">
+	<link rel="stylesheet" href="/css/financeiro.css">
 	<link rel="stylesheet" href="/css/metas.css">
     <link rel="stylesheet" href="/css/ajustes.css">
     <link rel="stylesheet" href="/css/notification.css">
@@ -311,13 +312,269 @@
 
           <!-- PÁGINA: FINANCEIRO -->
           <div class="content w3-container module-page" id="pag-financeiro" style="display: none;">
-            <section class="heading">
-                <div><small>FLUXO DE CAIXA</small><h1>Financeiro</h1><p>Controle suas receitas e despesas.</p></div>
-            </section>
-            <div style="height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #aab9c4; text-align: center;">
-                <i class="fa-solid fa-wallet" style="font-size: 3rem; margin-bottom: 15px; color: #e1e8eb;"></i>
-                <p>Módulo Financeiro em construção.</p>
+			<div id="fin-main-view">
+				<header class="heading">
+				  <div>
+					<small>VEJA SUA GESTÃO</small>
+					<h1>Gestão Financeira</h1>
+					<p>Fique por dentro dos gastos, ganhos e relatórios</p>
+				  </div>
+				  <div class="fin-actions">
+					<button type="button" class="fin-button w3-button with-ripple" onclick="abrirGraficosFinanceiro()" title="Gráficos e padrões" aria-label="Gráficos e padrões">
+					  <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+					  <span>Gráficos e padrões</span>
+					</button>
+					<button type="button" class="fin-button accent w3-button with-ripple" onclick="abrirModalFinanceiro()" title="Nova movimentação" aria-label="Nova movimentação">
+					  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+					  <span>Nova movimentação</span>
+					</button>
+					<button type="button" class="fin-button w3-button with-ripple" onclick="abrirModalExtrato()" title="Importar extrato" aria-label="Importar extrato">
+					  <i class="fa-solid fa-file-import" aria-hidden="true"></i>
+					  <span>Importar extrato</span>
+					</button>
+				  </div>
+				</header>
+
+				<section class="fin-summary anim-cascade-rise" aria-label="Resumo financeiro">
+				  <article class="w3-card balance">
+					<svg aria-hidden="true" viewBox="0 0 170 160" fill="none" stroke="currentColor">
+					  <circle cx="153" cy="114" r="44"/><circle cx="153" cy="114" r="59"/>
+					  <circle cx="153" cy="114" r="74"/><circle cx="153" cy="114" r="89"/><circle cx="153" cy="114" r="104"/>
+					</svg>
+					<header>
+					  <h2>Saldo atual</h2>
+					  <span class="fin-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+					</header>
+					<strong id="fin-balance">R$ 0,00</strong>
+					<p>Total das movimentações registradas</p>
+				  </article>
+
+				  <article class="w3-card">
+					<header>
+					  <h2>Entradas do mês</h2>
+					  <span class="fin-icon income"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+					</header>
+					<strong id="fin-income">R$ 0,00</strong>
+					<p class="fin-month-label"></p>
+				  </article>
+
+				  <article class="w3-card">
+					<header>
+					  <h2>Saídas do mês</h2>
+					  <span class="fin-icon expense"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+					</header>
+					<strong id="fin-expenses">R$ 0,00</strong>
+					<p class="fin-month-label"></p>
+				  </article>
+				</section>
+
+				<section class="fin-panel w3-card" aria-labelledby="movements-heading" style="margin-top: 20px;">
+				  <header class="panel-heading">
+					<div>
+					  <h2 id="movements-heading">Movimentações</h2>
+					  <p>Consulte, filtre e gerencie os lançamentos da sua conta.</p>
+					</div>
+					<span id="fin-movement-count" aria-live="polite" class="count">0 movimentações</span>
+				  </header>
+
+				  <div class="fin-filters">
+					<div class="type-group" id="fin-types" role="group" aria-label="Tipo de movimentação">
+					  <button type="button" class="fin-button w3-button" data-type="all" aria-pressed="true">Todas</button>
+					  <button type="button" class="fin-button w3-button" data-type="E" aria-pressed="false">Entradas</button>
+					  <button type="button" class="fin-button w3-button" data-type="S" aria-pressed="false">Saídas</button>
+					</div>
+
+					<div class="filter-grid" id="fin-filter-form">
+					  <label>
+						Buscar
+						<input type="search" id="fin-filter-query" placeholder="Tipo ou valor">
+					  </label>
+					  <label>
+						Categoria
+						<select id="fin-filter-category">
+						  <option value="">Todas as categorias</option>
+						</select>
+					  </label>
+					  <label>
+						Período
+						<select id="fin-filter-period">
+						  <option value="month">Mês atual</option>
+						  <option value="30d">Últimos 30 dias</option>
+						  <option value="all" selected>Todo o período</option>
+						</select>
+					  </label>
+					  <label>
+						Ordenar por
+						<select id="fin-filter-sort">
+						  <option value="date_desc">Mais recentes</option>
+						  <option value="date_asc">Mais antigas</option>
+						  <option value="val_desc">Maior valor</option>
+						  <option value="val_asc">Menor valor</option>
+						</select>
+					  </label>
+					</div>
+
+					<button type="button" class="fin-button w3-button" id="fin-clear-filters" hidden>Limpar filtros</button>
+				  </div>
+
+				  <div class="movement-grid movement-header" aria-hidden="true">
+					<span>Descrição</span>
+					<span>Tipo</span>
+					<span>Data</span>
+					<span>Valor</span>
+					<span>Ações</span>
+				  </div>
+
+				  <ul class="movement-list" id="fin-movement-list"></ul>
+
+				  <div id="fin-no-results" class="no-results" hidden>
+					<i class="fa-solid fa-inbox" aria-hidden="true" style="font-size: 2rem; color: #b0bec5; margin-bottom: 8px;"></i>
+					<p><b>Nenhuma movimentação encontrada</b></p>
+					<p>Altere os filtros ou adicione um novo lançamento.</p>
+				  </div>
+				</section>
+			</div>
+				
+			<!-- SUB-PÁGINA: GRÁFICOS E PADRÕES -->
+            <div id="fin-charts-view" style="display: none;">
+              <header class="fin-heading" style="align-items: center;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <button type="button" class="btn-voltar with-ripple" onclick="voltarFinanceiroPrincipal()">
+                    <i class="fa-solid fa-arrow-left"></i> Voltar
+                  </button>
+                  <div>
+                    <p class="eyebrow"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> ANÁLISE FINANCEIRA</p>
+                    <h1 style="font-size: 26px;">Gráficos e padrões</h1>
+                  </div>
+                </div>
+                <select id="fin-chart-period" class="fin-period-select" onchange="renderizarGraficosFinanceiro()">
+                  <option value="month">Mês atual</option>
+                  <option value="90d">Últimos 90 dias</option>
+                  <option value="all" selected>Todo o período</option>
+                </select>
+              </header>
+
+              <!-- Linha 1: Gráficos -->
+              <div class="fin-charts-grid">
+                <section class="fin-panel w3-card fin-chart-card">
+                  <header class="fin-chart-header">
+                    <div>
+                      <h2>Fluxo dos últimos 6 meses</h2>
+                      <p>Comparativo mensal entre entradas e saídas</p>
+                    </div>
+                    <div class="fin-legend">
+                      <span><i class="dot income"></i> Entradas</span>
+                      <span><i class="dot expense"></i> Saídas</span>
+                    </div>
+                  </header>
+                  <div class="fin-bar-chart" id="fin-monthly-chart"></div>
+                </section>
+
+                <section class="fin-panel w3-card fin-chart-card">
+                  <header class="fin-chart-header">
+                    <div>
+                      <h2>Gastos por categoria</h2>
+                      <p>Para onde está indo o seu dinheiro</p>
+                    </div>
+                  </header>
+                  <div class="fin-cat-list" id="fin-category-chart"></div>
+                </section>
+              </div>
+
+              <!-- Linha 2: Padrões / Gastos Recorrentes -->
+              <section class="fin-panel w3-card fin-chart-card" style="margin-top: 18px;">
+                <header class="fin-chart-header">
+                  <div>
+                    <h2><i class="fa-solid fa-repeat" style="color: #08796f; margin-right: 6px;"></i> Padrões e gastos recorrentes</h2>
+                    <p>Despesas que aparecem com frequência no seu histórico</p>
+                  </div>
+                  <span class="count" id="fin-patterns-count">0 padrões</span>
+                </header>
+                <div class="fin-patterns-grid" id="fin-patterns-list"></div>
+              </section>
+            </div>	
+				
+            <!-- MODAL: NOVA / EDITAR MOVIMENTAÇÃO -->
+            <div id="modal-financeiro" class="w3-modal custom-modal-overlay" style="padding-top: 5vh;">
+              <div class="w3-modal-content w3-animate-zoom custom-modal-box">
+                <header class="modal-header">
+                  <h3 id="modal-fin-titulo"><i class="fa-solid fa-wallet"></i> Nova movimentação</h3>
+                  <button onclick="fecharModal('modal-financeiro')" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                </header>
+
+                <div class="modal-body">
+                  <form id="form-financeiro" onsubmit="event.preventDefault(); salvarMovimento();">
+                    <input type="hidden" id="fin-id" value="">
+					
+					<div class="input-group">
+					  <label for="fin-descricao">Descrição</label>
+					  <input type="text" id="fin-descricao" placeholder="Ex: Plantão UTI, Supermercado, Aluguel..." required>
+					</div>
+					
+                    <div class="input-group">
+                      <label for="fin-tipo">Categoria / Tipo de Movimento</label>
+                      <select id="fin-tipo" required></select>
+                    </div>
+
+                    <div class="w3-row">
+                      <div class="input-group w3-left w3-mobile" style="width:49%;">
+                        <label for="fin-valor">Valor (R$)</label>
+                        <input type="text" inputmode="numeric" id="fin-valor" placeholder="0,00" required>
+                      </div>
+                      <div class="input-group w3-right w3-mobile" style="width:49%;">
+                        <label for="fin-data">Data e Hora</label>
+                        <input type="datetime-local" id="fin-data" required>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+
+                <footer class="modal-footer">
+                  <button class="btn-outline" onclick="fecharModal('modal-financeiro')">Cancelar</button>
+                  <button class="btn-primary" onclick="salvarMovimento()"><i class="fa-solid fa-check"></i> Salvar</button>
+                </footer>
+              </div>
             </div>
+
+			<!-- MODAL: IMPORTAR EXTRATO -->
+			<div id="modal-importar-extrato" class="w3-modal custom-modal-overlay" style="padding-top: 5vh;">
+			  <div class="w3-modal-content w3-animate-zoom custom-modal-box">
+				<header class="modal-header">
+				  <h3><i class="fa-solid fa-file-import"></i> Importar Extrato Bancário</h3>
+				  <button onclick="fecharModal('modal-importar-extrato')" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+				</header>
+
+				<div class="modal-body">
+				  <form id="form-importar-extrato" onsubmit="event.preventDefault(); enviarExtrato();">
+					<div class="input-group">
+					  <label for="fin-extrato-arquivo">Arquivo do Extrato (.OFX, .XML ou .CSV)</label>
+					  <input type="file" id="fin-extrato-arquivo" accept=".ofx,.xml,.csv" required>
+					  <small style="color: #6f7f8a; font-size: 11px; margin-top: 4px; display: block;">
+						Bancos suportados: Caixa Econômica (OFX/XML), Itaú (OFX), Banco do Brasil (CSV) e Bradesco (CSV).
+					  </small>
+					</div>
+
+					<div class="w3-row">
+					  <div class="input-group w3-left w3-mobile" style="width:49%;">
+						<label for="fin-extrato-cat-entrada">Categoria para Entradas</label>
+						<select id="fin-extrato-cat-entrada" required></select>
+					  </div>
+					  <div class="input-group w3-right w3-mobile" style="width:49%;">
+						<label for="fin-extrato-cat-saida">Categoria para Saídas</label>
+						<select id="fin-extrato-cat-saida" required></select>
+					  </div>
+					</div>
+				  </form>
+				</div>
+
+				<footer class="modal-footer">
+				  <button class="btn-outline" onclick="fecharModal('modal-importar-extrato')">Cancelar</button>
+				  <button class="btn-primary" id="btn-enviar-extrato" onclick="enviarExtrato()">
+					<i class="fa-solid fa-upload"></i> Importar
+				  </button>
+				</footer>
+			  </div>
+			</div>
           </div>
 
           <!-- PÁGINA: HÁBITOS -->
@@ -646,6 +903,7 @@
 	  <script src="/js/utilitarios.js"></script>
 	  <script src="/js/agenda.js"></script>
 	  <script src="/js/habitos.js"></script>
+	  <script src="/js/financeiro.js"></script>
 	  <script src="/js/metas.js"></script>
 	  <script src="/js/ajustes.js"></script>
 </body>

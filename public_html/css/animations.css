@@ -111,7 +111,7 @@
 
 /* Previne o vazamento horizontal e vertical durante as animações de módulo (mobile e web) */
 body, .app {
-    overflow-x: hidden;
+    overflow-x: clip;
     position: relative; /* Mantém as animações absolute restritas a este contêiner */
 }
 
