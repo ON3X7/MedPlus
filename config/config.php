@@ -3,7 +3,7 @@
 	include_once "../config/caminhos.php";
 	
 	// Software Info
-	$GLOBALS['version'] = '0.2.7 Alpha';
+	$GLOBALS['version'] = '0.4.0 Alpha';
 	
 	// Creator Info
 	$GLOBALS['authors'] = ['Walleson Douglas de Souza Oliveira', 'Camila Luzia Almeida'];
