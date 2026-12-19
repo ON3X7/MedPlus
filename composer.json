@@ -7,6 +7,15 @@
         }
     ],
     "require": {
-        "phpmailer/phpmailer": "^7.5"
+        "phpmailer/phpmailer": "^7.5",
+        "google/apiclient": "^2.20"
+    },
+	"scripts": {
+        "pre-autoload-dump": "Google\\Task\\Composer::cleanup"
+    },
+    "extra": {
+        "google/apiclient-services": [
+            "Calendar"
+        ]
     }
 }
