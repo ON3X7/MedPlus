@@ -1,0 +1,10 @@
+{
+    "name": "onex/medplus",
+    "description": "default library for medplus app",
+    "authors": [
+        {
+            "name": "ONE X"
+        }
+    ],
+    "require": {}
+}

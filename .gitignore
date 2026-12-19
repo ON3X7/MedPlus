@@ -1,3 +1,4 @@
 # Ignorar variáveis de ambiente e credenciais
 .env
 /public_html/img/users/
+/vendor/
