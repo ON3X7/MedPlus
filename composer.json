@@ -6,5 +6,7 @@
             "name": "ONE X"
         }
     ],
-    "require": {}
+    "require": {
+        "phpmailer/phpmailer": "^7.5"
+    }
 }
