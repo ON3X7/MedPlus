@@ -93,9 +93,9 @@
 		public function concluirMeta($id_meta, $id_usuario) {
 			$this->db->limpar()->adicionar("BEGIN")->realizarQuery();
 			try {
-				// Busca a meta e garante que pertence ao usuário e ainda não foi concluída
+				// Busca a meta (incluindo o nome) e garante que pertence ao usuário e ainda não foi concluída
 				$meta = $this->db->limpar()
-					->adicionar("SELECT id, valor, concluido FROM metas WHERE id = $1 AND id_usuari = $2")
+					->adicionar("SELECT id, nome, valor, concluido FROM metas WHERE id = $1 AND id_usuari = $2")
 					->realizarQuery([(int)$id_meta, (int)$id_usuario])
 					->recuperar();
 
@@ -112,18 +112,19 @@
 					return ['status' => false, 'mensagem' => 'Saldo insuficiente para concluir esta meta.'];
 				}
 
-				// Busca um tipo de movimento de SAÍDA (ajuste o ID fixo se preferir um específico para metas)
+				// Busca um tipo de movimento de SAÍDA
 				$tipoSaida = $this->db->limpar()
 					->adicionar("SELECT id FROM tipo_movimento_financeiro WHERE UPPER(LEFT(entrada_saida::text, 1)) = 'S' ORDER BY id ASC LIMIT 1")
 					->realizarQuery()
 					->recuperar();
 
 				$id_timofi = !empty($tipoSaida['id']) ? (int)$tipoSaida['id'] : 2;
+				$descricao = 'Meta: ' . $meta['nome'];
 
-				// Insere a movimentação financeira de saída
+				// Insere a movimentação financeira de saída com a descrição
 				$mov = $this->db->limpar()
-					->adicionar("INSERT INTO movimento_financeiro (id_usuari, id_timofi, valor, data_registro) VALUES ($1, $2, $3, CURRENT_TIMESTAMP) RETURNING id")
-					->realizarQuery([(int)$id_usuario, $id_timofi, $valorMeta])
+					->adicionar("INSERT INTO movimento_financeiro (id_usuari, id_timofi, descricao, valor, data_registro) VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP) RETURNING id")
+					->realizarQuery([(int)$id_usuario, $id_timofi, $descricao, $valorMeta])
 					->recuperar();
 
 				$id_movimento = (int)$mov['id'];
