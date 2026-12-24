@@ -3,7 +3,7 @@
 	// Copyright (c) 2026 Walleson Oliveira. Todos os direitos reservados.
 	
 	//autoload do Composer
-	require_once __DIR__ . '/vendor/autoload.php';
+	require_once __DIR__ . '\..\vendor\autoload.php';
 	
 	include "../config/config.php"; //caminhos
 	include $GLOBALS['caminho']['bibliotecas'].'lib1.php'; // biblioteca principal v1

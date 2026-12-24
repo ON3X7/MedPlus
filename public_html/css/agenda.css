@@ -230,10 +230,18 @@ html.modal-open, html.modal-open body { overflow: hidden; }
     .modal-footer.flex-between { gap: 8px; }
     .modal-footer.flex-between > div { display: flex; flex: 1; justify-content: flex-end; flex-wrap: wrap; }
 
-    .heading { align-items: start; }
+    .heading { align-items: flex-start; gap: 12px; }
     .heading h1 { font-size: 24px; }
     .heading p { font-size: 11px; }
-    .primary { width: 36px; height: 36px; padding: 0; }
+    .primary {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
     .primary span { display: none; }
     .primary i { margin: 0; }
     

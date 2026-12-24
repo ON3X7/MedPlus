@@ -20,9 +20,22 @@
   gap: 8px; padding: 8px 15px; border: 1px solid #dce6eb; border-radius: 8px;
   background: white; color: #233e51; font-weight: 700; font-size: 13px; white-space: normal;
 }
-#pag-financeiro .fin-button.w3-button:hover { background: #edf6f6 !important; color: #233e51 !important; }
-#pag-financeiro .fin-button.accent { border-color: #08796f; background: #08796f; color: white; }
-#pag-financeiro .fin-button.accent:hover { background: #07665e !important; color: white !important; }
+#pag-financeiro .fin-button.w3-button {
+  min-height: 42px; max-width: 100%; display: inline-flex; justify-content: center; align-items: center;
+  gap: 8px; padding: 8px 15px; border: 1px solid #dce6eb; border-radius: 7px;
+  background: white; color: #233e51; font-weight: 700; font-size: 13px; white-space: normal;
+}
+#pag-financeiro .fin-button.accent {
+  border-color: #0eaa9b;
+  background: #0eaa9b;
+  color: white;
+  box-shadow: 0 7px 16px #0eaa9b33;
+}
+#pag-financeiro .fin-button.accent:hover {
+  background: #0a9387 !important;
+  border-color: #0a9387 !important;
+  color: white !important;
+}
 
 #pag-financeiro .fin-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 #pag-financeiro .fin-summary article,
@@ -89,6 +102,34 @@
 @media (max-width: 850px) {
   #pag-financeiro .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 760px) {
+  #pag-financeiro .heading,
+  #pag-financeiro .fin-heading {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  #pag-financeiro .fin-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  #pag-financeiro .fin-actions .fin-button span {
+    display: none;
+  }
+
+  #pag-financeiro .fin-actions .fin-button.w3-button {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    gap: 0;
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+}
 @media (max-width: 680px) {
   #pag-financeiro .fin-summary { grid-template-columns: 1fr; gap: 12px; }
   #pag-financeiro .panel-heading, #pag-financeiro .fin-filters, #pag-financeiro .movement-grid { padding-inline: 14px; }
@@ -99,9 +140,6 @@
   #pag-financeiro .movement-badge { margin-left: 48px; }
   #pag-financeiro .movement-grid time { text-align: right; }
   #pag-financeiro .movement-row-actions { grid-column: 1 / -1; justify-content: flex-end; }
-  #pag-financeiro .fin-actions .fin-button span {
-    display: none;
-  }
 
   #pag-financeiro .fin-actions .fin-button.w3-button {
     width: 42px;

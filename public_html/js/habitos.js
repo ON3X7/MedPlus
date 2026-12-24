@@ -99,9 +99,9 @@ function listTemplate() {
   const progress = total ? Math.round((completedCount / total) * 100) : 0;
   
   return `
-    <section class="heading flex-between" style="align-items: flex-end; margin-bottom: 25px;">
+    <section class="heading">
       <div><small>BONS HÁBITOS, TODOS OS DIAS</small><h1>Meus hábitos</h1><p>Cuide bem de você.</p></div>
-      <button class="btn-primary with-ripple" onclick="abrirEdicaoHabito()"><i class="fa-solid fa-plus"></i> <span class="hide-mobile">Criar hábito</span></button>
+      <button class="btn-primary with-ripple" onclick="abrirEdicaoHabito()"><i class="fa-solid fa-plus"></i> <span>Criar hábito</span></button>
     </section>
     <section class="habit-overview">
       <div><span class="overview-icon"><i class="fa-solid fa-bullseye"></i></span><p><small>PROGRESSO DE HOJE</small><strong id="global-progress-text">${completedCount} de ${total} concluídos</strong></p></div>

@@ -139,6 +139,30 @@
   .habit-month-grid button, .habit-month-grid > span { aspect-ratio: 1; min-height: 32px; border-radius: 50%; }
   .habit-month-card footer { gap: 10px; }
   .icon-grid { grid-template-columns: repeat(4, 1fr); }
+  #pag-habitos .heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  #pag-habitos .heading .btn-primary {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 7px 16px #0eaa9b33;
+  }
+
+  #pag-habitos .heading .btn-primary span {
+    display: none;
+  }
+
+  #pag-habitos .heading .btn-primary i {
+    margin: 0;
+  }
 }
 .habit-month-grid button.missed {
     background: #fcecef;

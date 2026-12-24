@@ -248,6 +248,37 @@
     }
 }
 
+@media (max-width: 760px) {
+    #pag-metas .heading {
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    #pag-metas .heading .primary,
+    #pag-metas .heading .btn-primary {
+        align-self: flex-start;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 7px 16px #0eaa9b33;
+    }
+
+    #pag-metas .heading .primary span,
+    #pag-metas .heading .btn-primary span {
+        display: none;
+    }
+
+    #pag-metas .heading .primary i,
+    #pag-metas .heading .btn-primary i {
+        margin: 0;
+    }
+}
+
 @media (max-width: 640px) {
     .meta-saldo-banner {
         flex-direction: column;
